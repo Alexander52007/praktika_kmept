@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог снаряжения{% endblock %}
+
+{% block content %}
+    <div class="heading">
+        <h1>Каталог снаряжения</h1>
+        <span>Моделей: {{ products|length }}</span>
+    </div>
+    <div id="product-list">
+        {% include "catalog.html" %}
+    </div>
+{% endblock %}

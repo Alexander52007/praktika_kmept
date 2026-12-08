@@ -1,0 +1,21 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} | Тропа</title>
+    <link rel="icon" href="{% static 'app.ico' %}">
+    <link rel="stylesheet" href="{% static 'catalog.css' %}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="{% url 'main' %}"><img src="{% static 'logo.png' %}" width="150" alt="Тропа"></a>
+        </div>
+    </header>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

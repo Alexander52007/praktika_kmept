@@ -7,14 +7,42 @@
     <title>{% block title %}{% endblock %} | Тропа</title>
     <link rel="icon" href="{% static 'app.ico' %}">
     <link rel="stylesheet" href="{% static 'catalog.css' %}">
+    <link rel="stylesheet" href="{% static 'shop.css' %}">
+    <script src="{% static 'shop.js' %}" defer></script>
 </head>
 <body>
     <header>
         <div class="container">
             <a href="{% url 'main' %}"><img src="{% static 'logo.png' %}" width="150" alt="Тропа"></a>
+            <nav>
+                {% if request.session.user_id %}
+                    <strong>{{ request.session.full_name }}</strong>
+                    <a href="{% url 'cart' %}">Корзина ({{ request.session.cart|length }})</a>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="secondary">Выйти</button>
+                    </form>
+                {% else %}
+                    <a class="button" href="{% url 'login' %}">Войти</a>
+                {% endif %}
+            </nav>
         </div>
     </header>
     <main class="container">
+        {% for message in messages %}
+            <div class="notice {{ message.tags }}" role="alert">
+                {% if message.tags == "error" %}<strong>⚠ Ошибка</strong>{% else %}<strong>✓ Готово</strong>{% endif %}
+                {{ message }}
+            </div>
+        {% endfor %}
+        <dialog id="confirmation" aria-labelledby="warning">
+            <h2 id="warning">⚠ Подтверждение</h2>
+            <p></p>
+            <form method="dialog" class="actions">
+                <button class="secondary" value="cancel">Назад</button>
+                <button value="ok">Подтвердить</button>
+            </form>
+        </dialog>
         {% block content %}{% endblock %}
     </main>
 </body>

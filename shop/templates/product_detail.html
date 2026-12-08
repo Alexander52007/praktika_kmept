@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static shop_tags %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+    <a class="back" href="{% url 'main' %}">Назад в каталог</a>
+    <div class="detail panel">
+        <img src="{% static picture %}" alt="{{ product.name }}">
+        <div>
+            <h1>{{ product.name }}</h1>
+            <p>{{ product.manufacturer.name }} · {{ product.subcategory.category.name }}</p>
+            <p>Материал: {{ product.material }}</p>
+            <p>{{ product.description }}</p>
+            <strong class="price">{{ price|rubles }}</strong>
+            <form method="post">
+                {% csrf_token %}
+                <fieldset>
+                    <legend>Исполнение и остаток</legend>
+                    {% for row in stock %}
+                        <label class="choice">
+                            <input type="radio" name="stock" value="{{ row.pk }}" data-max="{{ row.remaining }}"
+                                   required {% if not row.remaining %}disabled{% endif %}>
+                            {{ row.variant.name }} · {{ row.available }} шт.
+                            {% if row.remaining < row.available %} (можно добавить ещё {{ row.remaining }}){% endif %}
+                        </label>
+                    {% endfor %}
+                </fieldset>
+                {% if in_stock %}
+                    <div class="actions">
+                        <label>Количество <input type="number" name="quantity" min="1" value="1" required></label>
+                        <button>Добавить в корзину</button>
+                    </div>
+                {% else %}
+                    <p>Нет доступных единиц для добавления.</p>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -8,6 +8,9 @@
         <span>Моделей: {{ products|length }}</span>
     </div>
     <div id="product-list">
+        {% if request.session.user_id %}
+            {% include "filters.html" %}
+        {% endif %}
         {% include "catalog.html" %}
     </div>
 {% endblock %}

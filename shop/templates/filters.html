@@ -1,0 +1,23 @@
+{% load shop_tags %}
+{% categories as choices %}
+<div class="filters" id="filters">
+    <label>Поиск
+        <input type="search" id="search" placeholder="Название или описание">
+    </label>
+    <label>Категория
+        <select id="category">
+            <option value="">Все категории</option>
+            {% for category in choices %}
+                <option value="{{ category.pk }}">{{ category.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Сортировка по цене
+        <select id="ordering">
+            <option value="0">По умолчанию</option>
+            <option value="1">По возрастанию</option>
+            <option value="-1">По убыванию</option>
+        </select>
+    </label>
+</div>
+<p id="empty" hidden>Товаров по этим условиям нет. Измените запрос или категорию.</p>

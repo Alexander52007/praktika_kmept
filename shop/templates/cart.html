@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Корзина{% endblock %}
+{% block content %}
+    <div class="heading">
+        <h1>Корзина</h1>
+        <a href="{% url 'main' %}">Назад в каталог</a>
+    </div>
+    {% for item in items %}
+        <div class="panel line">
+            <div>
+                <h2><a href="{% url 'product' item.product_id %}">{{ item.product.name }}</a></h2>
+                <p>{{ item.variant.name }} · {{ item.price|rubles }} за шт.</p>
+                <p>На складе: {{ item.available }} шт.</p>
+            </div>
+            <form class="actions" method="post" action="{% url 'update-cart' item.pk %}">
+                {% csrf_token %}
+                <label>Количество
+                    <input type="number" min="1" max="{{ item.available }}" name="quantity" value="{{ item.quantity }}" required>
+                </label>
+                <button class="secondary">Изменить</button>
+                <button class="remove" name="action" value="remove" formnovalidate>Убрать</button>
+            </form>
+            <strong>{{ item.amount|rubles }}</strong>
+        </div>
+    {% empty %}
+        <p>Корзина пуста.</p>
+    {% endfor %}
+    {% if items %}
+        <h2 class="total">Итого {{ total|rubles }}</h2>
+        <div class="actions">
+            <form method="post" action="{% url 'confirm' %}" data-confirm="Оформить заказ на сумму {{ total|rubles }}?">
+                {% csrf_token %}
+                <button>Оформить заказ</button>
+            </form>
+            <form method="post" action="{% url 'cancel' %}" data-confirm="Убрать все товары из корзины?">
+                {% csrf_token %}
+                <button class="secondary">Очистить корзину</button>
+            </form>
+        </div>
+    {% endif %}
+{% endblock %}

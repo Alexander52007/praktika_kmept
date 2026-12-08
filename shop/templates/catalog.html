@@ -4,6 +4,12 @@
         <img src="{% static product.picture %}" alt="{{ product.name }}" width="180" height="123">
         <div>
             <h2>{{ product.manufacturer.name }} | {{ product.name }}</h2>
+            {% if request.session.user_id %}
+                {% load l10n %}
+                <a class="detail-link" href="{% url 'product' product.id %}" aria-label="{{ product.name }}"
+                   data-name="{{ product.name }}" data-description="{{ product.description }}"
+                   data-category="{{ product.subcategory.category_id }}" data-price="{{ product.price|unlocalize }}"></a>
+            {% endif %}
             <p>Категория: {{ product.subcategory.category.name }}</p>
             <p>Наличие: <strong>{% if product.available > 5 %}много{% else %}мало{% endif %}</strong> ({{ product.available }} шт.)</p>
             <p>Материал: {{ product.material }}</p>

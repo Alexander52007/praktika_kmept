@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Заказы{% endblock %}
+{% block content %}
+    <a class="back" href="{% url 'main' %}">Назад в каталог</a>
+    <div class="heading">
+        <h1>Заказы</h1>
+        <a class="button" href="{% url 'main' %}#search">Новый заказ</a>
+    </div>
+    {% for order in orders %}
+        <div class="panel line">
+            <a href="{% url 'order' order.pk %}"><strong>№ {{ order.pk }}</strong></a>
+            <time datetime="{{ order.order_date }}">{{ order.order_date|order_date }}</time>
+            <span class="buyer">{{ order.user.last_name }} {{ order.user.first_name }} {{ order.user.middle_name }}</span>
+            <a href="{% url 'order' order.pk %}">Состав заказа</a>
+            <form method="post" action="{% url 'delete-order' order.pk %}" data-confirm="Удалить заказ № {{ order.pk }} и вернуть все товары на склад?">
+                {% csrf_token %}
+                <button class="remove">Удалить</button>
+            </form>
+        </div>
+    {% empty %}
+        <p>Заказов пока нет.</p>
+    {% endfor %}
+{% endblock %}

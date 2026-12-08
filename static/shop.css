@@ -64,6 +64,23 @@ button:hover, .button:hover {
     border-color: #DDA38F;
 }
 
+.client {
+    margin-bottom: 12px;
+}
+
+.actions form, select, input {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.buyer {
+    flex: 1 1 240px;
+}
+
+.line > strong {
+    white-space: nowrap;
+}
+
 .filters, .actions {
     align-items: flex-end;
 }

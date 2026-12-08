@@ -17,6 +17,9 @@
             <nav>
                 {% if request.session.user_id %}
                     <strong>{{ request.session.full_name }}</strong>
+                    {% if request.session.staff %}
+                        <a href="{% url 'orders' %}">Заказы</a>
+                    {% endif %}
                     <a href="{% url 'cart' %}">Корзина ({{ request.session.cart|length }})</a>
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}

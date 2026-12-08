@@ -10,6 +10,9 @@ from .models import StockItem, User
 from .services import place_order, price_kopecks, priced_products
 
 
+STAFF_ROLES = ("Менеджер", "Администратор")
+
+
 def login(request):
     if request.session.get("user_id"):
         return redirect("main")
@@ -19,6 +22,7 @@ def login(request):
         if user:
             request.session.flush()
             request.session["user_id"] = user.pk
+            request.session["staff"] = user.role.name in STAFF_ROLES
             request.session["full_name"] = f"{user.last_name} {user.first_name} {user.middle_name}"
             return redirect("main")
         messages.error(request, "Логин не найден. Проверьте написание и повторите вход.")
@@ -94,7 +98,10 @@ def cart(request):
         item.price = prices[item.product_id]
         item.amount = item.price * item.quantity
         total += item.amount
-    return render(request, "cart.html", {"items": items, "total": total})
+    clients = None
+    if request.customer.role.name in STAFF_ROLES:
+        clients = User.objects.filter(role__name="Авторизованный пользователь").order_by("last_name", "first_name")
+    return render(request, "cart.html", {"items": items, "total": total, "clients": clients})
 
 
 @require_POST
@@ -133,12 +140,23 @@ def confirm(request):
     if not quantities or request.session.load().get("cart") != quantities:
         messages.error(request, "Корзина уже изменилась. Проверьте её содержимое.")
         return redirect("cart")
+    client_id = request.customer.pk
+    if request.customer.role.name in STAFF_ROLES:
+        selected = request.POST.get("client", "")
+        if not selected.isdecimal() or len(selected) > 9 or not User.objects.filter(
+            pk=selected, role__name="Авторизованный пользователь"
+        ).exists():
+            messages.error(request, "Выберите покупателя из списка клиентов.")
+            return redirect("cart")
+        client_id = int(selected)
     try:
-        number = place_order(request.customer.pk, quantities)
+        number = place_order(client_id, quantities)
     except ValueError as error:
         messages.error(request, f"{error} Проверьте количество в корзине.")
         return redirect("cart")
     del request.session["cart"]
     request.session.save()
     messages.success(request, f"Заказ № {number} оформлен.")
+    if request.customer.role.name in STAFF_ROLES:
+        return redirect("orders")
     return redirect("main")

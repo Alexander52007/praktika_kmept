@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Заказ № {{ order.pk }}{% endblock %}
+{% block content %}
+    <a class="back" href="{% url 'orders' %}">Назад к заказам</a>
+    <div class="panel line">
+        <div>
+            <h1>Заказ № {{ order.pk }}</h1>
+            <p>{{ order.user.last_name }} {{ order.user.first_name }} {{ order.user.middle_name }}</p>
+        </div>
+        {% if request.is_admin %}
+            <form method="post" action="{% url 'date' order.pk %}" class="actions">
+                {% csrf_token %}
+                <label>Дата заказа
+                    <input type="date" name="date" value="{{ order.order_date }}" required>
+                </label>
+                <button>Сохранить дату</button>
+            </form>
+        {% else %}
+            <p>Дата заказа: {{ order.order_date|order_date }}</p>
+        {% endif %}
+    </div>
+    {% for item in items %}
+        <div class="panel line">
+            <div class="buyer">
+                <h2>{{ item.stock_item.product.manufacturer.name }} | {{ item.stock_item.product.name }}</h2>
+                <p>Исполнение: {{ item.stock_item.variant.name }}</p>
+            </div>
+            <span>{{ item.quantity }} шт. × {{ item.unit_price_kopecks|rubles }}</span>
+            <strong>{{ item.amount|rubles }}</strong>
+            {% if request.is_admin %}
+                <form method="post" action="{% url 'delete-item' order.pk item.stock_item_id %}"
+                      data-confirm="{% if items|length == 1 %}Удалить последнюю позицию вместе с заказом и вернуть товар на склад?{% else %}Удалить позицию и вернуть товар на склад?{% endif %}">
+                    {% csrf_token %}
+                    <button class="remove">Удалить позицию</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endfor %}
+    <h2 class="total">Итого {{ total|rubles }}</h2>
+{% endblock %}

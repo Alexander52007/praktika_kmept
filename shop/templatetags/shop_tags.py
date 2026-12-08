@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 from django import template
@@ -17,3 +18,8 @@ def categories():
 @register.filter
 def rubles(kopecks):
     return floatformat(Decimal(kopecks) / 100, "2g") + " ₽"
+
+
+@register.filter
+def order_date(value):
+    return date.fromisoformat(value).strftime("%d.%m.%Y")

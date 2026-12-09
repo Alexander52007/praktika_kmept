@@ -34,12 +34,12 @@
     <main class="container">
         {% for message in messages %}
             <div class="notice {{ message.tags }}" role="alert">
-                {% if message.tags == "error" %}<strong>Ошибка</strong>{% else %}<strong>Готово</strong>{% endif %}
+                {% if message.tags == "error" %}<strong>⚠ Ошибка</strong>{% else %}<strong>✓ Готово</strong>{% endif %}
                 {{ message }}
             </div>
         {% endfor %}
         <dialog id="confirmation" aria-labelledby="warning">
-            <h2 id="warning">Подтверждение</h2>
+            <h2 id="warning">⚠ Подтверждение</h2>
             <p></p>
             <form method="dialog" class="actions">
                 <button class="secondary" value="cancel">Назад</button>
